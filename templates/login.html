@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In — FreshBasket{% endblock %}
+
+{% block content %}
+<section class="auth-wrapper">
+  <div class="card auth-card">
+    <h1 id="login-heading">Sign in to FreshBasket</h1>
+    <p class="subtitle">Access your grocery basket, track orders, or manage inventory.</p>
+
+    <form action="{{ url_for('login') }}" method="POST" class="stack-form" aria-labelledby="login-heading">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="field">
+        <label for="login-email">Email Address <span aria-hidden="true">*</span></label>
+        <span id="login-email-hint" class="hint">Format: you@example.com</span>
+        <input
+          type="email"
+          id="login-email"
+          name="email"
+          required
+          autocomplete="username"
+          autocorrect="off"
+          autocapitalize="none"
+          spellcheck="false"
+          enterkeyhint="next"
+          aria-describedby="login-email-hint"
+          data-error="login-email-error"
+        >
+        <div id="login-email-error" class="error-msg">
+          <span role="img" aria-label="Error">❌</span> Enter a valid email address (e.g. you@example.com).
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="login-password">Password <span aria-hidden="true">*</span></label>
+        <div class="password-row">
+          <input
+            type="password"
+            id="login-password"
+            name="password"
+            required
+            minlength="6"
+            autocomplete="current-password"
+            enterkeyhint="done"
+            data-error="login-password-error"
+          >
+          <button
+            type="button"
+            class="btn btn-outline btn-sm toggle-password"
+            data-target="login-password"
+            aria-pressed="false"
+            aria-label="Show password"
+          >Show</button>
+        </div>
+        <div id="login-password-error" class="error-msg">
+          <span role="img" aria-label="Error">❌</span> Please enter your password (at least 6 characters).
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+    </form>
+
+    <div class="demo-box">
+      <h2>Demo Credentials (for Project Viva)</h2>
+      <ul>
+        <li><strong>Customer:</strong> <code>student@snpsu.edu</code> / <code>Student@123</code></li>
+        <li><strong>Admin:</strong> <code>admin@freshbasket.com</code> / <code>Admin@123</code></li>
+      </ul>
+    </div>
+
+    <p class="auth-switch">New to FreshBasket? <a href="{{ url_for('register') }}">Create an account</a></p>
+  </div>
+</section>
+{% endblock %}

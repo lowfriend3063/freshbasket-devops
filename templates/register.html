@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account — FreshBasket{% endblock %}
+
+{% block content %}
+<section class="auth-wrapper">
+  <div class="card auth-card">
+    <h1 id="register-heading">Create your FreshBasket account</h1>
+    <p class="subtitle">Order fresh groceries in seconds and track deliveries live.</p>
+
+    <form action="{{ url_for('register') }}" method="POST" class="stack-form" aria-labelledby="register-heading">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="field">
+        <label for="reg-name">Full Name <span aria-hidden="true">*</span></label>
+        <input
+          type="text"
+          id="reg-name"
+          name="full_name"
+          required
+          maxlength="100"
+          autocomplete="name"
+          enterkeyhint="next"
+          data-error="reg-name-error"
+        >
+        <div id="reg-name-error" class="error-msg">
+          <span role="img" aria-label="Error">❌</span> Please enter your full name.
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="reg-email">Email Address <span aria-hidden="true">*</span></label>
+        <span id="reg-email-hint" class="hint">Format: you@example.com</span>
+        <input
+          type="email"
+          id="reg-email"
+          name="email"
+          required
+          autocomplete="email"
+          autocorrect="off"
+          autocapitalize="none"
+          spellcheck="false"
+          enterkeyhint="next"
+          aria-describedby="reg-email-hint"
+          data-error="reg-email-error"
+        >
+        <div id="reg-email-error" class="error-msg">
+          <span role="img" aria-label="Error">❌</span> Enter a valid email address.
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="reg-phone">Phone Number</label>
+        <span id="reg-phone-hint" class="hint">Optional 10-digit mobile number</span>
+        <input
+          type="tel"
+          id="reg-phone"
+          name="phone"
+          autocomplete="tel"
+          inputmode="tel"
+          pattern="[0-9+\-\s]{7,15}"
+          enterkeyhint="next"
+          aria-describedby="reg-phone-hint"
+          data-error="reg-phone-error"
+        >
+        <div id="reg-phone-error" class="error-msg">
+          <span role="img" aria-label="Error">❌</span> Enter a valid phone number (7–15 digits).
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="reg-address">Delivery Address <span aria-hidden="true">*</span></label>
+        <textarea
+          id="reg-address"
+          name="address"
+          rows="2"
+          required
+          maxlength="300"
+          autocomplete="street-address"
+          data-error="reg-address-error"
+        ></textarea>
+        <div id="reg-address-error" class="error-msg">
+          <span role="img" aria-label="Error">❌</span> Please enter your delivery address.
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="reg-password">Password <span aria-hidden="true">*</span></label>
+        <span id="reg-pass-hint" class="hint">Minimum 6 characters</span>
+        <div class="password-row">
+          <input
+            type="password"
+            id="reg-password"
+            name="password"
+            required
+            minlength="6"
+            autocomplete="new-password"
+            enterkeyhint="done"
+            aria-describedby="reg-pass-hint"
+            data-error="reg-password-error"
+          >
+          <button
+            type="button"
+            class="btn btn-outline btn-sm toggle-password"
+            data-target="reg-password"
+            aria-pressed="false"
+            aria-label="Show password"
+          >Show</button>
+        </div>
+        <div id="reg-password-error" class="error-msg">
+          <span role="img" aria-label="Error">❌</span> Password must be at least 6 characters long.
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+    </form>
+
+    <p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
+  </div>
+</section>
+{% endblock %}

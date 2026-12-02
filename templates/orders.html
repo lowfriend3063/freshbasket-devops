@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders — FreshBasket{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <h1>My Orders</h1>
+  <a href="{{ url_for('index') }}" class="btn btn-outline btn-sm">Shop More</a>
+</section>
+
+{% if orders %}
+<div class="orders-list">
+  {% for order in orders %}
+  <article class="card order-card">
+    <header class="order-head">
+      <div>
+        <h2>Order #{{ order.id }}</h2>
+        <p class="muted">Placed on {{ order.created_at }} · {{ order.payment_method }}</p>
+      </div>
+      <div class="order-meta">
+        <span class="status-badge status-{{ order.status | lower | replace(' ', '-') }}">{{ order.status }}</span>
+        <strong class="order-total">₹{{ "%.2f"|format(order.total_amount) }}</strong>
+      </div>
+    </header>
+
+    <p class="order-address"><strong>Deliver to:</strong> {{ order.delivery_address }}</p>
+
+    <ul class="order-items-list">
+      {% for item in order["items"] %}
+      <li>
+        <span>{{ item.product_name }} × {{ item.quantity }}</span>
+        <span>₹{{ "%.2f"|format(item.unit_price * item.quantity) }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<section class="empty-state">
+  <h2>No orders placed yet</h2>
+  <p>Once you place a grocery order, you can track its delivery status here.</p>
+  <a href="{{ url_for('index') }}" class="btn btn-primary">Start Shopping</a>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard — FreshBasket{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Admin Dashboard</h1>
+    <p class="muted">Manage grocery inventory and customer order status.</p>
+  </div>
+  <a href="{{ url_for('index') }}" class="btn btn-outline btn-sm">View Storefront</a>
+</section>
+
+<section class="stats-grid" aria-label="Store metrics">
+  <div class="card stat-card">
+    <span class="muted">Total Products</span>
+    <strong>{{ stats.total_products }}</strong>
+  </div>
+  <div class="card stat-card">
+    <span class="muted">Low Stock (≤ 10)</span>
+    <strong>{{ stats.low_stock }}</strong>
+  </div>
+  <div class="card stat-card">
+    <span class="muted">Total Orders</span>
+    <strong>{{ stats.total_orders }}</strong>
+  </div>
+  <div class="card stat-card">
+    <span class="muted">Gross Revenue</span>
+    <strong>₹{{ "%.2f"|format(stats.total_revenue) }}</strong>
+  </div>
+</section>
+
+<div class="admin-grid">
+  <section class="card admin-panel" aria-labelledby="add-product-heading">
+    <h2 id="add-product-heading">Add New Grocery Item</h2>
+    <form action="{{ url_for('admin_add_product') }}" method="POST" class="stack-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="field">
+        <label for="prod-name">Item Name <span aria-hidden="true">*</span></label>
+        <input type="text" id="prod-name" name="name" required maxlength="120" data-error="prod-name-error">
+        <div id="prod-name-error" class="error-msg">
+          <span role="img" aria-label="Error">❌</span> Please enter a product name.
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="field">
+          <label for="prod-category">Category <span aria-hidden="true">*</span></label>
+          <select id="prod-category" name="category" required>
+            {% for cat in categories %}
+              <option value="{{ cat }}">{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="prod-unit">Unit <span aria-hidden="true">*</span></label>
+          <input type="text" id="prod-unit" name="unit" value="1 kg" required maxlength="30">
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="field">
+          <label for="prod-price">Price (₹) <span aria-hidden="true">*</span></label>
+          <input type="number" id="prod-price" name="price" step="0.01" min="1" required>
+        </div>
+
+        <div class="field">
+          <label for="prod-stock">Stock Qty <span aria-hidden="true">*</span></label>
+          <input type="number" id="prod-stock" name="stock" min="0" value="25" required>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="prod-image">Icon Image</label>
+        <select id="prod-image" name="image_url">
+          <option value="/static/images/products/apples.svg">Fruits (Apples)</option>
+          <option value="/static/images/products/bananas.svg">Fruits (Bananas)</option>
+          <option value="/static/images/products/tomatoes.svg">Vegetables (Tomatoes)</option>
+          <option value="/static/images/products/spinach.svg">Vegetables (Spinach)</option>
+          <option value="/static/images/products/milk.svg">Dairy (Milk)</option>
+          <option value="/static/images/products/paneer.svg">Dairy (Paneer)</option>
+          <option value="/static/images/products/eggs.svg">Dairy (Eggs)</option>
+          <option value="/static/images/products/bread.svg">Bakery (Bread)</option>
+          <option value="/static/images/products/rice.svg">Staples (Rice)</option>
+          <option value="/static/images/products/oats.svg">Staples (Oats)</option>
+          <option value="/static/images/products/olive_oil.svg">Staples (Olive Oil)</option>
+          <option value="/static/images/products/coffee.svg">Beverages (Coffee)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="prod-desc">Short Description <span aria-hidden="true">*</span></label>
+        <input type="text" id="prod-desc" name="description" required maxlength="255">
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Add Product</button>
+    </form>
+  </section>
+
+  <section class="card admin-panel" aria-labelledby="manage-orders-heading">
+    <h2 id="manage-orders-heading">Recent Customer Orders</h2>
+    {% if orders %}
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Customer</th>
+            <th>Total</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+          <tr>
+            <td>
+              <strong>#{{ order.id }}</strong>
+              <div class="muted small-text">{{ order["items"]|length }} item(s)</div>
+            </td>
+            <td>
+              <div>{{ order.customer_name }}</div>
+              <div class="muted small-text">{{ order.customer_email }}</div>
+            </td>
+            <td>₹{{ "%.2f"|format(order.total_amount) }}</td>
+            <td>
+              <form action="{{ url_for('admin_update_order_status', order_id=order.id) }}" method="POST" class="inline-status-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label for="order-status-{{ order.id }}" class="visually-hidden">Order #{{ order.id }} status</label>
+                <select id="order-status-{{ order.id }}" name="status">
+                  {% for s in statuses %}
+                    <option value="{{ s }}" {% if order.status == s %}selected{% endif %}>{{ s }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-outline btn-sm">Save</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="muted">No orders placed yet.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card admin-inventory" aria-labelledby="inventory-heading">
+  <h2 id="inventory-heading">Inventory Management</h2>
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Category</th>
+          <th>Price (₹)</th>
+          <th>Stock</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td>
+            <strong>{{ p.name }}</strong>
+            <span class="muted small-text">({{ p.unit }})</span>
+          </td>
+          <td>{{ p.category }}</td>
+          <td colspan="2">
+            <form action="{{ url_for('admin_update_product', product_id=p.id) }}" method="POST" class="inline-edit-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <label for="price-{{ p.id }}" class="visually-hidden">Price for {{ p.name }}</label>
+              <input type="number" id="price-{{ p.id }}" name="price" step="0.01" min="1" value="{{ p.price }}" class="compact-input">
+              <label for="stock-{{ p.id }}" class="visually-hidden">Stock for {{ p.name }}</label>
+              <input type="number" id="stock-{{ p.id }}" name="stock" min="0" value="{{ p.stock }}" class="compact-input">
+              <button type="submit" class="btn btn-outline btn-sm">Update</button>
+            </form>
+          </td>
+          <td>
+            <form action="{{ url_for('admin_delete_product', product_id=p.id) }}" method="POST" class="delete-product-form" data-product-name="{{ p.name }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-danger-outline btn-sm">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<dialog id="confirm-delete-dialog" class="confirm-dialog" aria-labelledby="dialog-title">
+  <h3 id="dialog-title">Delete Product?</h3>
+  <p id="dialog-message">Are you sure you want to remove this grocery item?</p>
+  <div class="dialog-actions">
+    <button type="button" class="btn btn-outline btn-sm" id="dialog-cancel">Cancel</button>
+    <button type="button" class="btn btn-danger-outline btn-sm" id="dialog-confirm">Yes, Delete</button>
+  </div>
+</dialog>
+{% endblock %}

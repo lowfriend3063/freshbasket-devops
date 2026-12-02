@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}FreshBasket — Fresh Groceries Delivered{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <span class="hero-tag">Fast Campus & Home Delivery</span>
+    <h1>Fresh daily groceries, straight to your doorstep.</h1>
+    <p>Browse farm-fresh fruits, vegetables, dairy, bakery items, and kitchen staples. Free delivery on orders above ₹499.</p>
+  </div>
+  <div class="hero-stats" aria-label="Store highlights">
+    <div class="stat-chip">
+      <strong>{{ products|length }}</strong>
+      <span>Items Listed</span>
+    </div>
+    <div class="stat-chip">
+      <strong>30 min</strong>
+      <span>Avg. Delivery</span>
+    </div>
+    <div class="stat-chip">
+      <strong>₹499+</strong>
+      <span>Free Shipping</span>
+    </div>
+  </div>
+</section>
+
+<section class="filter-bar" aria-label="Category filter">
+  <div class="category-pills">
+    {% for cat in categories %}
+      <a
+        href="{{ url_for('index', category=cat, q=search_query) }}"
+        class="pill {% if selected_category == cat %}pill-active{% endif %}"
+      >{{ cat }}</a>
+    {% endfor %}
+  </div>
+  {% if search_query %}
+    <div class="search-summary">
+      Showing results for "<strong>{{ search_query }}</strong>"
+      <a href="{{ url_for('index', category=selected_category) }}" class="clear-link">Clear</a>
+    </div>
+  {% endif %}
+</section>
+
+{% if products %}
+<section class="product-grid" aria-label="Grocery Catalog">
+  {% for product in products %}
+  <article class="product-card" data-product-id="{{ product.id }}">
+    <div class="product-media">
+      <img
+        src="{{ product.image_url }}"
+        alt="{{ product.name }}"
+        width="320"
+        height="240"
+        loading="lazy"
+      >
+      <span class="category-badge">{{ product.category }}</span>
+    </div>
+
+    <div class="product-body">
+      <h2 class="product-title">{{ product.name }}</h2>
+      <p class="product-desc">{{ product.description }}</p>
+    </div>
+
+    <div class="product-footer">
+      <div class="price-block">
+        <span class="price">₹{{ "%.2f"|format(product.price) }}</span>
+        <span class="unit">/ {{ product.unit }}</span>
+      </div>
+
+      {% if product.stock > 0 %}
+        <form action="{{ url_for('add_to_cart') }}" method="POST" class="add-cart-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="product_id" value="{{ product.id }}">
+          <input type="hidden" name="quantity" value="1">
+          <button type="submit" class="btn btn-primary btn-add">Add to Basket</button>
+        </form>
+      {% else %}
+        <span class="out-of-stock">Out of Stock</span>
+      {% endif %}
+    </div>
+  </article>
+  {% endfor %}
+</section>
+{% else %}
+<section class="empty-state">
+  <h2>No groceries matched your filter</h2>
+  <p>Try clearing your search or choosing a different category.</p>
+  <a href="{{ url_for('index') }}" class="btn btn-primary">Reset Filters</a>
+</section>
+{% endif %}
+{% endblock %}

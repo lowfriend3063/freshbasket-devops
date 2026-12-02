@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Your Basket — FreshBasket{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <h1>Your Grocery Basket</h1>
+  <a href="{{ url_for('index') }}" class="btn btn-outline btn-sm">Continue Shopping</a>
+</section>
+
+{% if items %}
+<div class="cart-layout">
+  <section class="cart-items-panel" aria-label="Items in your basket">
+    {% for item in items %}
+    <article class="cart-row card">
+      <img src="{{ item.image_url }}" alt="{{ item.name }}" width="96" height="72" class="cart-thumb">
+      <div class="cart-info">
+        <h2>{{ item.name }}</h2>
+        <p class="muted">{{ item.category }} · {{ item.unit }} · ₹{{ "%.2f"|format(item.price) }} each</p>
+      </div>
+
+      <form action="{{ url_for('update_cart') }}" method="POST" class="qty-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="cart_item_id" value="{{ item.cart_item_id }}">
+        <label for="qty-{{ item.cart_item_id }}" class="visually-hidden">Quantity for {{ item.name }}</label>
+        <input
+          type="number"
+          id="qty-{{ item.cart_item_id }}"
+          name="quantity"
+          min="1"
+          max="{{ item.stock }}"
+          value="{{ item.quantity }}"
+          class="qty-input"
+        >
+        <button type="submit" class="btn btn-outline btn-sm">Update</button>
+      </form>
+
+      <div class="cart-line-total">
+        ₹{{ "%.2f"|format(item.price * item.quantity) }}
+      </div>
+
+      <form action="{{ url_for('remove_from_cart') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="cart_item_id" value="{{ item.cart_item_id }}">
+        <button type="submit" class="btn btn-danger-outline btn-sm" aria-label="Remove {{ item.name }}">Remove</button>
+      </form>
+    </article>
+    {% endfor %}
+  </section>
+
+  <aside class="card summary-panel" aria-label="Checkout summary">
+    <h2 id="checkout-heading">Order Summary</h2>
+    <dl class="summary-totals">
+      <div>
+        <dt>Subtotal</dt>
+        <dd>₹{{ "%.2f"|format(subtotal) }}</dd>
+      </div>
+      <div>
+        <dt>Delivery Fee</dt>
+        <dd>{% if delivery_fee == 0 %}Free{% else %}₹{{ "%.2f"|format(delivery_fee) }}{% endif %}</dd>
+      </div>
+      <div class="total-row">
+        <dt>Grand Total</dt>
+        <dd>₹{{ "%.2f"|format(grand_total) }}</dd>
+      </div>
+    </dl>
+
+    <form action="{{ url_for('checkout') }}" method="POST" class="stack-form" aria-labelledby="checkout-heading">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="field">
+        <label for="delivery-address">Delivery Address <span aria-hidden="true">*</span></label>
+        <textarea
+          id="delivery-address"
+          name="delivery_address"
+          rows="3"
+          required
+          maxlength="300"
+          autocomplete="street-address"
+          data-error="delivery-address-error"
+        >{{ default_address }}</textarea>
+        <div id="delivery-address-error" class="error-msg">
+          <span role="img" aria-label="Error">❌</span> Please enter a delivery address.
+        </div>
+      </div>
+
+      <fieldset class="radio-fieldset">
+        <legend>Payment Method</legend>
+        <div class="radio-option">
+          <input type="radio" id="pay-cod" name="payment_method" value="Cash on Delivery" checked>
+          <label for="pay-cod">Cash on Delivery</label>
+        </div>
+        <div class="radio-option">
+          <input type="radio" id="pay-upi" name="payment_method" value="UPI (on Delivery)">
+          <label for="pay-upi">UPI (on Delivery)</label>
+        </div>
+        <div class="radio-option">
+          <input type="radio" id="pay-card" name="payment_method" value="Card (Mock Demo)">
+          <label for="pay-card">Card (Mock Demo)</label>
+        </div>
+      </fieldset>
+
+      <button type="submit" class="btn btn-primary btn-block">Place Order (₹{{ "%.2f"|format(grand_total) }})</button>
+    </form>
+  </aside>
+</div>
+{% else %}
+<section class="empty-state">
+  <h2>Your basket is empty</h2>
+  <p>Add fresh fruits, dairy, or daily staples to get started.</p>
+  <a href="{{ url_for('index') }}" class="btn btn-primary">Browse Groceries</a>
+</section>
+{% endif %}
+{% endblock %}
